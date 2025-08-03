@@ -1,26 +1,23 @@
-require('dotenv').config(); // This loads our secret keys from a special file
+require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 
 const app = express();
-app.use(cors());
+app.use(cors()); 
 app.use(express.json());
 
-const port = 3000;
+const port = process.env.PORT || 3000;
 
-// NEW: The API key is now loaded securely from the 'environment'
-const API_KEY = process.env.GOOGLE_API_KEY; 
+const API_KEY = process.env.GOOGLE_API_KEY;
+// THIS IS THE CORRECTED LINE
 const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent?key=${API_KEY}`;
-
-// ... the rest of the file is the same ...
 
 app.post('/chat', async (req, res) => {
   try {
-    // Check if the API key was loaded correctly
     if (!API_KEY) {
-      throw new Error("API Key is missing. Check your .env file or server configuration.");
+      throw new Error("API Key is missing.");
     }
-    
+
     const conversationHistory = req.body.conversationHistory;
     if (!conversationHistory) {
       return res.status(400).json({ error: 'conversationHistory is required.' });
@@ -45,5 +42,5 @@ app.post('/chat', async (req, res) => {
 });
 
 app.listen(port, () => {
-  console.log(`Server is listening at http://localhost:${port}`);
+  console.log(`Server is listening on port ${port}`);
 });
